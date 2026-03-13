@@ -10,6 +10,8 @@ import 'package:upskil_ai/features/lessons/data/repositories/lesson_repository_i
 
 class MockOpenAIDatasource extends Mock implements OpenAILessonDatasource {}
 
+class MockFirestoreLessonCache extends Mock implements FirestoreLessonCache {}
+
 void main() {
   late MockOpenAIDatasource mockOpenAI;
   late FakeFirebaseFirestore fakeFirestore;
@@ -33,6 +35,25 @@ void main() {
     'readTimeMin': 5,
     'isCompleted': false,
   };
+
+  setUpAll(() {
+    final fallbackQuiz = List.filled(5, {
+      'question': 'Q?',
+      'options': ['a', 'b', 'c', 'd'],
+      'answerIndex': 0,
+    });
+    registerFallbackValue(LessonModel.fromJson({
+      'id': 'fallback',
+      'title': 'Fallback',
+      'summary': 'S',
+      'keyConcepts': <String>['k'],
+      'codeExample': '',
+      'projectTask': 'T',
+      'quiz': fallbackQuiz,
+      'readTimeMin': 1,
+      'isCompleted': false,
+    }));
+  });
 
   setUp(() {
     mockOpenAI = MockOpenAIDatasource();
@@ -115,6 +136,44 @@ void main() {
 
       expect(lesson, isNull);
       expect(failure, isA<ServerFailure>());
+    });
+
+    test('returns lesson even when firestoreCache.save throws', () async {
+      final mockCache = MockFirestoreLessonCache();
+      final repoWithMockCache = LessonRepositoryImpl(
+        openaiDatasource: mockOpenAI,
+        firestoreCache: mockCache,
+        firestore: fakeFirestore,
+      );
+
+      when(() => mockCache.get(
+            uid: any(named: 'uid'),
+            lessonId: any(named: 'lessonId'),
+          )).thenAnswer((_) async => null);
+
+      when(() => mockOpenAI.generate(
+            track: any(named: 'track'),
+            skill: any(named: 'skill'),
+            lessonIndex: any(named: 'lessonIndex'),
+            experienceLevel: any(named: 'experienceLevel'),
+          )).thenAnswer((_) async => (LessonModel.fromJson(lessonJson), null));
+
+      when(() => mockCache.save(
+            uid: any(named: 'uid'),
+            lessonId: any(named: 'lessonId'),
+            model: any(named: 'model'),
+          )).thenThrow(Exception('Firestore write failed'));
+
+      final (lesson, failure) = await repoWithMockCache.getLesson(
+        uid: 'u1',
+        track: 'Mobile Development',
+        skill: 'Flutter',
+        lessonIndex: 0,
+        experienceLevel: 'beginner',
+      );
+
+      expect(failure, isNull);
+      expect(lesson?.title, 'Flutter Intro');
     });
 
     test('retries once on invalid format then returns failure', () async {

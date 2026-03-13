@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
+import 'package:upskil_ai/core/constants/app_strings.dart';
 import 'package:upskil_ai/core/error/failures.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/openai_lesson_datasource.dart';
 
@@ -109,6 +110,31 @@ void main() {
 
       expect(model, isNull);
       expect(failure, isA<ServerFailure>());
+      expect(failure!.message, AppStrings.invalidLessonFormat);
+    });
+
+    test('connection timeout maps to NetworkFailure', () async {
+      adapter.onPost(
+        'chat/completions',
+        (server) => server.throws(
+          400,
+          DioException(
+            requestOptions: RequestOptions(),
+            type: DioExceptionType.connectionTimeout,
+          ),
+        ),
+        data: Matchers.any,
+      );
+
+      final (model, failure) = await datasource.generate(
+        track: 'Mobile Development',
+        skill: 'Flutter',
+        lessonIndex: 0,
+        experienceLevel: 'beginner',
+      );
+
+      expect(model, isNull);
+      expect(failure, isA<NetworkFailure>());
     });
   });
 }

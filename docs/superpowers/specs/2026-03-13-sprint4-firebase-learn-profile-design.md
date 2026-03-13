@@ -140,10 +140,7 @@ Future<void> main() async {
         lessonRepositoryProvider.overrideWithValue(
           LessonRepositoryImpl(
             openaiDatasource: OpenAILessonDatasource(openAIClient),
-            firestoreCache: FirestoreLessonCache(
-              firestore: firestore,
-              uid: '',   // uid is injected at call-time — see note below
-            ),
+            firestoreCache: FirestoreLessonCache(firestore),
             firestore: firestore,
           ),
         ),
@@ -163,21 +160,19 @@ Future<void> main() async {
 }
 ```
 
-**Important — `uid` in `FirestoreLessonCache` constructor:**
-`FirestoreLessonCache` accepts a `uid` parameter at construction time in the current stub. However, the authenticated user's UID is not known until after sign-in, which happens after `main()` runs. Two acceptable solutions:
-
-- **Option A (preferred):** Change `FirestoreLessonCache` to accept `uid` on each method call (`get(uid, lessonId)` and `save(uid, lessonId, model)`) rather than in the constructor. Pass `''` or remove the constructor parameter. `LessonRepositoryImpl` already forwards `uid` from `getLesson({required String uid, ...})`, so the uid can be threaded through to the cache at call time.
-- **Option B:** Construct `FirestoreLessonCache` with `uid: ''` as shown above and update the cache methods to accept `uid` as a parameter, ignoring the constructor-stored value.
-
-Option A is the cleaner design and must be adopted when implementing `FirestoreLessonCache`.
+**Note:** `FirestoreLessonCache` already accepts `uid` per-method (not in the constructor). The constructor takes only `firestore` positionally: `FirestoreLessonCache(FirebaseFirestore)`. No changes to `FirestoreLessonCache` are needed in Sprint 4.
 
 ### §1.4 Assessment Route Guard — `lib/core/router/app_router.dart`
 
-Add one redirect case inside the existing `redirect` callback. Insert after the existing `// Signed in but onboarding not complete` block:
+Add one redirect case inside the existing `redirect` callback. Insert **before** the existing `if (!user.isNewUser && onPublicRoute)` block (not after `return null`, where it would be unreachable):
 
 ```dart
 // Signed in and onboarding complete — redirect away from assessment
 if (!user.isNewUser && location == AppRoutes.assessment) {
+  return AppRoutes.home;
+}
+// Signed in and onboarding complete — redirect away from public routes
+if (!user.isNewUser && onPublicRoute) {
   return AppRoutes.home;
 }
 ```
@@ -503,7 +498,7 @@ When `ProfileNotifier.updateExperienceLevel` completes the Firestore write, it c
 ref.read(homeNotifierProvider.notifier).loadHome(uid);
 ```
 
-`HomeNotifier.loadHome` already reads `data['experienceLevel']` from the Firestore `users/{uid}` document (confirmed in the existing implementation). This triggers a reload of the Home tab with the new experience level, which propagates through to `LessonScreen` via `HomeScreen`'s navigation extra.
+After §4 is implemented, `HomeNotifier.loadHome` will read `data['experienceLevel']` from the Firestore `users/{uid}` document. This triggers a reload of the Home tab with the new experience level, which propagates through to `LessonScreen` via `HomeScreen`'s navigation extra.
 
 No additional inter-notifier communication is needed.
 
@@ -526,7 +521,7 @@ const factory HomeState.loaded({
   required String dailySkill,
   required int dailyIndex,
   required String experienceLevel,   // NEW
-}) = HomeStateLoaded;
+}) = _Loaded;  // preserve existing private naming convention
 ```
 
 ### §4.2 HomeNotifier Update
@@ -540,6 +535,8 @@ final experienceLevel = (data['experienceLevel'] as String?) ?? 'beginner';
 Pass it to `HomeState.loaded(experienceLevel: experienceLevel, ...)`.
 
 Firestore field name: `'experienceLevel'` (camelCase, set during onboarding assessment in Sprint 1-2).
+
+Also replace `HomeNotifier._defaultSkills(track)` private switch (which uses stale lowercase keys like `'flutter'`) with a lookup to `CareerSkillMap.tracks[track] ?? ['basics']`. This aligns the skills resolution with `LearnNotifier` and prevents a mismatch when the user's `track` Firestore field stores title-case keys set during onboarding (e.g., `'Mobile Development'`).
 
 ### §4.3 HomeScreen Navigation Update
 
@@ -606,7 +603,7 @@ All new code is TDD — write failing test first, implement, verify pass, commit
 | `lib/features/home/presentation/screens/home_screen.dart` | Forward `experienceLevel` in lesson navigation extras |
 | `lib/features/home/presentation/screens/learn_screen.dart` | Remove placeholder (replaced by feature path) |
 | `lib/features/home/presentation/screens/profile_screen.dart` | Remove placeholder (replaced by feature path) |
-| `lib/features/lessons/data/datasources/firestore_lesson_cache.dart` | Change `uid` from constructor param to per-method param (Option A) |
+| `lib/features/home/presentation/notifiers/home_notifier.dart` | Replace `_defaultSkills` with `CareerSkillMap.tracks[track]` lookup |
 
 ---
 

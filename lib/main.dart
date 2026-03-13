@@ -37,6 +37,10 @@ import 'package:upskil_ai/core/theme/app_theme.dart';
 //   );
 // }
 
+// Sprint 3 providers to wire when Firebase is configured:
+// - firestoreProvider: overrideWithValue(FirebaseFirestore.instance)
+// - openAIClientProvider: overrideWithValue(buildOpenAIClient())
+// - lessonRepositoryProvider: overrideWithValue(LessonRepositoryImpl(...))
 void main() {
   runApp(const ProviderScope(child: UpSkilApp()));
 }

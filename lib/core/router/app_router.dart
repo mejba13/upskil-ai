@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upskil_ai/core/constants/app_routes.dart';
+import 'package:upskil_ai/core/router/app_shell.dart';
 import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 import 'package:upskil_ai/features/auth/presentation/screens/login_screen.dart';
 import 'package:upskil_ai/features/auth/presentation/screens/signup_screen.dart';
 import 'package:upskil_ai/features/home/presentation/screens/home_screen.dart';
+import 'package:upskil_ai/features/home/presentation/screens/learn_screen.dart';
+import 'package:upskil_ai/features/home/presentation/screens/profile_screen.dart';
+import 'package:upskil_ai/features/lessons/presentation/screens/lesson_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/assessment_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -52,6 +56,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      // Public / onboarding routes (no shell)
       GoRoute(
         path: AppRoutes.splash,
         builder: (_, __) => const SplashScreen(),
@@ -72,9 +77,48 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.assessment,
         builder: (_, __) => const AssessmentScreen(),
       ),
+
+      // Shell routes (with bottom nav)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) =>
+            AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, __) => const HomeScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.learn,
+              builder: (_, __) => const LearnScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (_, __) => const ProfileScreen(),
+            ),
+          ]),
+        ],
+      ),
+
+      // Lesson route (outside shell, full-screen)
       GoRoute(
-        path: AppRoutes.home,
-        builder: (_, __) => const HomeScreen(),
+        path: AppRoutes.lesson, // '/lesson/:id'
+        builder: (context, state) {
+          final lessonId = state.pathParameters['id']!;
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return LessonScreen(
+            lessonId: lessonId,
+            track: extra['track'] as String? ?? 'flutter',
+            skill: extra['skill'] as String? ?? 'basics',
+            index: extra['index'] as int? ?? 0,
+            experienceLevel:
+                extra['experienceLevel'] as String? ?? 'beginner',
+          );
+        },
       ),
     ],
   );

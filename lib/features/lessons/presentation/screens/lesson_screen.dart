@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 import 'package:upskil_ai/features/lessons/domain/entities/lesson_entity.dart';
 import 'package:upskil_ai/features/lessons/presentation/notifiers/lesson_notifier.dart';
 import 'quiz_screen.dart';
@@ -8,19 +9,15 @@ class LessonScreen extends ConsumerStatefulWidget {
   const LessonScreen({
     super.key,
     required this.lessonId,
-    required this.uid,
     required this.track,
     required this.skill,
     required this.index,
-    required this.experienceLevel,
   });
 
   final String lessonId;
-  final String uid;
   final String track;
   final String skill;
   final int index;
-  final String experienceLevel;
 
   @override
   ConsumerState<LessonScreen> createState() => _LessonScreenState();
@@ -32,12 +29,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     super.initState();
     // Load the lesson after the first frame so the provider is ready
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid =
+          ref.read(authNotifierProvider).valueOrNull?.uid ?? '';
       ref.read(lessonNotifierProvider(widget.lessonId).notifier).loadLesson(
-            uid: widget.uid,
+            uid: uid,
             track: widget.track,
             skill: widget.skill,
             index: widget.index,
-            experienceLevel: widget.experienceLevel,
+            experienceLevel: 'beginner',
           );
     });
   }
@@ -71,15 +70,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: () => ref
-                      .read(lessonNotifierProvider(widget.lessonId).notifier)
-                      .loadLesson(
-                        uid: widget.uid,
-                        track: widget.track,
-                        skill: widget.skill,
-                        index: widget.index,
-                        experienceLevel: widget.experienceLevel,
-                      ),
+                  onPressed: () {
+                    final uid =
+                        ref.read(authNotifierProvider).valueOrNull?.uid ?? '';
+                    ref
+                        .read(lessonNotifierProvider(widget.lessonId).notifier)
+                        .loadLesson(
+                          uid: uid,
+                          track: widget.track,
+                          skill: widget.skill,
+                          index: widget.index,
+                          experienceLevel: 'beginner',
+                        );
+                  },
                   child: const Text('Retry'),
                 ),
               ],
@@ -110,7 +113,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         lesson: lesson,
         score: score,
         lessonId: widget.lessonId,
-        uid: widget.uid,
+        uid: ref.read(authNotifierProvider).valueOrNull?.uid ?? '',
         onDone: () => Navigator.of(context).pop(),
         onRetry: () {
           ref

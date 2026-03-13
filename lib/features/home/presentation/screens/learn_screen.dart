@@ -6,7 +6,7 @@ class LearnScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: Center(child: Text('Learn — coming soon')),
+      body: Center(child: Text('Learn — Sprint 4')),
     );
   }
 }

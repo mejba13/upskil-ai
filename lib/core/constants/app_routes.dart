@@ -5,6 +5,10 @@ abstract final class AppRoutes {
   static const String signup = '/signup';
   static const String assessment = '/assessment';
   static const String home = '/home';
+  static const String learn = '/learn';
+  static const String profile = '/profile';
+  static const String lesson = '/lesson/:id';
+  static const String quiz = '/quiz/:id';
 }
 
 abstract final class CareerSkillMap {

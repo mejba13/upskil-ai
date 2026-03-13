@@ -3,7 +3,6 @@ import 'package:upskil_ai/core/constants/app_strings.dart';
 import 'package:upskil_ai/core/error/failures.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/firestore_lesson_cache.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/openai_lesson_datasource.dart';
-import 'package:upskil_ai/features/lessons/domain/entities/lesson_entity.dart';
 import 'package:upskil_ai/features/lessons/domain/lesson_id.dart' as lesson_id_util;
 import 'package:upskil_ai/features/lessons/domain/repositories/lesson_repository.dart';
 

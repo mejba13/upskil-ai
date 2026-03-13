@@ -48,15 +48,15 @@ class OpenAILessonDatasource {
       return (LessonModel.fromJson(json), null);
     } on DioException catch (e) {
       if (e.response?.statusCode == 429) {
-        return (null, RateLimitFailure(AppStrings.rateLimitMessage));
+        return (null, const RateLimitFailure(AppStrings.rateLimitMessage));
       }
       if (e.type == DioExceptionType.connectionError ||
           e.type == DioExceptionType.connectionTimeout) {
-        return (null, NetworkFailure(AppStrings.noInternetMessage));
+        return (null, const NetworkFailure(AppStrings.noInternetMessage));
       }
-      return (null, ServerFailure(AppStrings.lessonGenerationFailed));
+      return (null, const ServerFailure(AppStrings.lessonGenerationFailed));
     } on FormatException {
-      return (null, ServerFailure(AppStrings.invalidLessonFormat));
+      return (null, const ServerFailure(AppStrings.invalidLessonFormat));
     }
   }
 

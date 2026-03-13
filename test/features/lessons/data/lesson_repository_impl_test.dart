@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -104,7 +103,7 @@ void main() {
             lessonIndex: any(named: 'lessonIndex'),
             experienceLevel: any(named: 'experienceLevel'),
           )).thenAnswer(
-              (_) async => (null, ServerFailure('generation failed')));
+              (_) async => (null, const ServerFailure('generation failed')));
 
       final (lesson, failure) = await repo.getLesson(
         uid: 'u1',
@@ -127,7 +126,7 @@ void main() {
             experienceLevel: any(named: 'experienceLevel'),
           )).thenAnswer((_) async {
         callCount++;
-        return (null, ServerFailure(AppStrings.invalidLessonFormat));
+        return (null, const ServerFailure(AppStrings.invalidLessonFormat));
       });
 
       final (lesson, failure) = await repo.getLesson(

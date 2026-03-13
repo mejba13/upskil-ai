@@ -7,14 +7,16 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 /// Factory — used in main.dart override only. Never called directly.
 Dio buildOpenAIClient() {
+  const apiKey = String.fromEnvironment('OPENAI_API_KEY');
+  assert(apiKey.isNotEmpty, 'OPENAI_API_KEY must be passed via --dart-define=OPENAI_API_KEY=sk-...');
+
   final dio = Dio(
     BaseOptions(
       baseUrl: 'https://api.openai.com/v1/',
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 30),
       headers: {
-        'Authorization':
-            'Bearer ${const String.fromEnvironment('OPENAI_API_KEY')}',
+        'Authorization': 'Bearer $apiKey',
         'Content-Type': 'application/json',
       },
     ),

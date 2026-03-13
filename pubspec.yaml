@@ -38,6 +38,11 @@ dependencies:
   shared_preferences: ^2.3.0
   local_auth: ^2.3.0
 
+  # HTTP client
+  dio: ^5.7.0
+  dio_smart_retry: ^6.0.0
+  pretty_dio_logger: ^1.4.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,6 +58,7 @@ dev_dependencies:
   mocktail: ^1.0.4
   firebase_auth_mocks: ^0.14.0
   fake_cloud_firestore: ^3.0.3
+  http_mock_adapter: ^0.6.1
 
 flutter:
   uses-material-design: true

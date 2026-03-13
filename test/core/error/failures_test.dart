@@ -2,6 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upskil_ai/core/error/failures.dart';
 
 void main() {
+  group('RateLimitFailure', () {
+    test('has default message', () {
+      const f = RateLimitFailure();
+      expect(f.message, 'Too many requests. Please try again in a moment.');
+    });
+    test('accepts custom message', () {
+      const f = RateLimitFailure('custom');
+      expect(f.message, 'custom');
+    });
+    test('is a Failure', () {
+      expect(const RateLimitFailure(), isA<Failure>());
+    });
+  });
+
   group('Failure subtypes', () {
     test('NetworkFailure holds message', () {
       const f = NetworkFailure('no internet');
@@ -36,6 +50,7 @@ void main() {
         ServerFailure(:final message) => 'srv:$message',
         CacheFailure(:final message) => 'cache:$message',
         UnknownFailure(:final message) => 'unk:$message',
+        RateLimitFailure(:final message) => 'rate:$message',
       };
       expect(msg, 'net:x');
     });

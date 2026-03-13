@@ -22,3 +22,7 @@ final class CacheFailure extends Failure {
 final class UnknownFailure extends Failure {
   const UnknownFailure(super.message);
 }
+
+final class RateLimitFailure extends Failure {
+  const RateLimitFailure([super.message = 'Too many requests. Please try again in a moment.']);
+}

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:upskil_ai/core/error/failures.dart';
 import 'package:upskil_ai/features/auth/domain/entities/user_entity.dart';
 import 'package:upskil_ai/features/auth/domain/repositories/auth_repository.dart';
 

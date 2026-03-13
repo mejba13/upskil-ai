@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:upskil_ai/features/onboarding/domain/entities/onboarding_state_entity.dart';
 import 'package:upskil_ai/features/onboarding/presentation/notifiers/onboarding_notifier.dart';
 
 void main() {

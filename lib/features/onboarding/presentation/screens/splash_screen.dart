@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:upskil_ai/core/constants/app_routes.dart';
 import 'package:upskil_ai/core/theme/app_colors.dart';
-import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});

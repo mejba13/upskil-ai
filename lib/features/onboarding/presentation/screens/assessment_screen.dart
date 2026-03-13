@@ -47,7 +47,7 @@ class _AssessmentScreenState extends ConsumerState<AssessmentScreen> {
       if (mounted) {
         // Offer biometric setup before navigating
         await showBiometricSetupSheet(context);
-        context.go(AppRoutes.home);
+        if (mounted) context.go(AppRoutes.home);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

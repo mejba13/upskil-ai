@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:upskil_ai/core/theme/app_colors.dart';
-import 'package:upskil_ai/core/theme/app_spacing.dart';
 
 class SocialAuthButton extends StatelessWidget {
   const SocialAuthButton({

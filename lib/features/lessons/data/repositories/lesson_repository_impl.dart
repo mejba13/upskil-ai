@@ -101,7 +101,7 @@ class LessonRepositoryImpl implements LessonRepository {
         transaction.update(userRef, {
           'lessonsCompleted': FieldValue.increment(1),
           'xp': FieldValue.increment(xpEarned),
-          'completedLessonIds': FieldValue.arrayUnion([lessonId]),
+          'completedLessons': FieldValue.arrayUnion([lessonId]),
           'lastLessonDate': FieldValue.serverTimestamp(),
           if (streakDelta != 0) 'streakDays': FieldValue.increment(streakDelta),
         });

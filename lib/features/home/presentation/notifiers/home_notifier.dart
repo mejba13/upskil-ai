@@ -27,7 +27,7 @@ class HomeNotifier extends Notifier<HomeState> {
       final track = (data['track'] as String?) ?? 'flutter';
       final skills = _defaultSkills(track);
       final dayIndex =
-          DateTime.now().difference(DateTime(2024, 1, 1)).inDays;
+          DateTime.now().difference(DateTime(2026, 1, 1)).inDays;
       final skill = skills[dayIndex % skills.length];
       final lessonIndex = dayIndex ~/ skills.length;
       final dailyLessonId =

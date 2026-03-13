@@ -207,7 +207,7 @@ void main() {
       await fakeFirestore.collection('users').doc('u1').set({
         'lessonsCompleted': 0,
         'xp': 0,
-        'completedLessonIds': <String>[],
+        'completedLessons': <String>[],
       });
 
       final failure = await repo.markLessonComplete(
@@ -220,7 +220,7 @@ void main() {
       final doc = await fakeFirestore.collection('users').doc('u1').get();
       expect(doc.data()!['lessonsCompleted'], 1);
       expect(doc.data()!['xp'], 10);
-      expect(doc.data()!['completedLessonIds'],
+      expect(doc.data()!['completedLessons'],
           contains('mobile_development_flutter_0'));
     });
   });

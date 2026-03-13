@@ -10,6 +10,7 @@ import 'package:upskil_ai/features/home/presentation/screens/home_screen.dart';
 import 'package:upskil_ai/features/home/presentation/screens/learn_screen.dart';
 import 'package:upskil_ai/features/home/presentation/screens/profile_screen.dart';
 import 'package:upskil_ai/features/lessons/presentation/screens/lesson_screen.dart';
+import 'package:upskil_ai/features/lessons/presentation/screens/quiz_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/assessment_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -102,6 +103,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+
+      // Quiz route (outside shell, full-screen)
+      GoRoute(
+        path: AppRoutes.quiz, // '/quiz/:id'
+        builder: (context, state) {
+          final lessonId = state.pathParameters['id']!;
+          return QuizScreen(lessonId: lessonId);
+        },
       ),
 
       // Lesson route (outside shell, full-screen)

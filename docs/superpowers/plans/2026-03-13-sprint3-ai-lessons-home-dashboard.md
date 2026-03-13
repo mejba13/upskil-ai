@@ -1262,6 +1262,7 @@ Create `test/features/lessons/data/lesson_repository_impl_test.dart`:
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:upskil_ai/core/constants/app_strings.dart';
 import 'package:upskil_ai/core/error/failures.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/firestore_lesson_cache.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/openai_lesson_datasource.dart';

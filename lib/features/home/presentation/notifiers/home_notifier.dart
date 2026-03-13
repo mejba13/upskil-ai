@@ -26,8 +26,11 @@ class HomeNotifier extends Notifier<HomeState> {
       // Determine today's lesson deterministically
       final track = (data['track'] as String?) ?? 'flutter';
       final skills = _defaultSkills(track);
-      final dayIndex =
-          DateTime.now().difference(DateTime(2026, 1, 1)).inDays;
+      // Epoch: all day indices are calculated from this date.
+      // Returns index 0 for any date before the epoch.
+      final epoch = DateTime(2026, 1, 1);
+      final rawDayIndex = DateTime.now().difference(epoch).inDays;
+      final dayIndex = rawDayIndex < 0 ? 0 : rawDayIndex; // guard negative (pre-epoch dates)
       final skill = skills[dayIndex % skills.length];
       final lessonIndex = dayIndex ~/ skills.length;
       final dailyLessonId =

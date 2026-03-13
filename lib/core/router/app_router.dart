@@ -21,7 +21,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(authNotifierProvider, (_, __) => listenable.value++);
   ref.onDispose(listenable.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: listenable,
     redirect: (context, state) {
@@ -132,4 +132,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });

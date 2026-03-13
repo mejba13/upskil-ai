@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upskil_ai/core/constants/app_routes.dart';
 import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 import 'package:upskil_ai/features/home/presentation/notifiers/home_notifier.dart';
 
@@ -30,7 +29,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (msg) => Center(child: Text(msg)),
+        error: (msg) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(msg),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  final uid = ref.read(authNotifierProvider).valueOrNull?.uid;
+                  if (uid != null && uid.isNotEmpty) {
+                    ref.read(homeNotifierProvider.notifier).loadHome(uid);
+                  }
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
         loaded: (
           displayName,
           xp,
@@ -156,7 +172,7 @@ class _HomeContent extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: () {
                           context.push(
-                            AppRoutes.lesson.replaceFirst(':id', dailyLessonId),
+                            '/lesson/$dailyLessonId',
                             extra: {
                               'track': dailyTrack,
                               'skill': dailySkill,

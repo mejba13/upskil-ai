@@ -26,7 +26,6 @@ Dio buildOpenAIClient() {
     RetryInterceptor(
       dio: dio,
       retries: 2,
-      retryableExtraStatuses: {429},
     ),
   );
 

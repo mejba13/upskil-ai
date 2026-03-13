@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:upskil_ai/core/constants/app_strings.dart';
 import 'package:upskil_ai/core/error/failures.dart';
 import 'package:upskil_ai/features/lessons/data/datasources/firestore_lesson_cache.dart';
@@ -57,8 +58,8 @@ class LessonRepositoryImpl implements LessonRepository {
     // 3. Cache result (write failure = log only, lesson still returned)
     try {
       await firestoreCache.save(uid: uid, lessonId: id, model: model!);
-    } catch (_) {
-      // Log only
+    } catch (e) {
+      debugPrint('[LessonRepositoryImpl] Firestore cache write failed: $e');
     }
 
     return (model!.toEntity(), null);
@@ -72,39 +73,45 @@ class LessonRepositoryImpl implements LessonRepository {
   }) async {
     try {
       final userRef = firestore.collection('users').doc(uid);
-      final doc = await userRef.get();
-      final data = doc.data() ?? {};
 
-      // Streak calculation
-      final lastDate =
-          (data['lastLessonDate'] as dynamic)?.toDate() as DateTime?;
-      final today = DateTime.now();
-      final todayDate = DateTime(today.year, today.month, today.day);
-      int streakDelta = 1;
-      if (lastDate != null) {
-        final lastDay =
-            DateTime(lastDate.year, lastDate.month, lastDate.day);
-        final diff = todayDate.difference(lastDay).inDays;
-        if (diff == 0) {
-          streakDelta = 0;
-        } else if (diff == 1) {
-          streakDelta = 1;
-        } else {
-          final current = (data['streakDays'] as int?) ?? 0;
-          streakDelta = 1 - current;
+      await firestore.runTransaction((transaction) async {
+        final snap = await transaction.get(userRef);
+        final data = snap.data() ?? {};
+
+        // Streak calculation (atomic: read and write inside the same transaction)
+        final lastDate =
+            (data['lastLessonDate'] as dynamic)?.toDate() as DateTime?;
+        final today = DateTime.now();
+        final todayDate = DateTime(today.year, today.month, today.day);
+        int streakDelta = 1;
+        if (lastDate != null) {
+          final lastDay =
+              DateTime(lastDate.year, lastDate.month, lastDate.day);
+          final diff = todayDate.difference(lastDay).inDays;
+          if (diff == 0) {
+            streakDelta = 0;
+          } else if (diff == 1) {
+            streakDelta = 1;
+          } else {
+            final current = (data['streakDays'] as int?) ?? 0;
+            streakDelta = 1 - current;
+          }
         }
-      }
 
-      await userRef.update({
-        'lessonsCompleted': FieldValue.increment(1),
-        'xp': FieldValue.increment(xpEarned),
-        'completedLessonIds': FieldValue.arrayUnion([lessonId]),
-        'lastLessonDate': FieldValue.serverTimestamp(),
-        if (streakDelta != 0) 'streakDays': FieldValue.increment(streakDelta),
+        transaction.update(userRef, {
+          'lessonsCompleted': FieldValue.increment(1),
+          'xp': FieldValue.increment(xpEarned),
+          'completedLessonIds': FieldValue.arrayUnion([lessonId]),
+          'lastLessonDate': FieldValue.serverTimestamp(),
+          if (streakDelta != 0) 'streakDays': FieldValue.increment(streakDelta),
+        });
       });
+
       return null;
+    } on FirebaseException catch (e) {
+      return ServerFailure(e.message ?? AppStrings.firestoreWriteError);
     } catch (e) {
-      return ServerFailure(e.toString());
+      return const ServerFailure(AppStrings.firestoreWriteError);
     }
   }
 }

@@ -57,6 +57,8 @@ class OpenAILessonDatasource {
       return (null, const ServerFailure(AppStrings.lessonGenerationFailed));
     } on FormatException {
       return (null, const ServerFailure(AppStrings.invalidLessonFormat));
+    } catch (e) {
+      return (null, const ServerFailure(AppStrings.lessonGenerationFailed));
     }
   }
 

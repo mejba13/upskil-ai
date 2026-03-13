@@ -1,0 +1,60 @@
+name: upskil_ai
+description: AI-Powered Micro-Learning & Skill Certification Platform
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Navigation
+  go_router: ^14.0.0
+
+  # Firebase
+  firebase_core: ^3.0.0
+  firebase_auth: ^5.0.0
+  cloud_firestore: ^5.0.0
+
+  # Auth providers
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.0
+
+  # Code generation (runtime annotations only)
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.9.0
+
+  # UI
+  lottie: ^3.1.2
+  google_fonts: ^6.2.1
+
+  # Storage / biometric
+  shared_preferences: ^2.3.0
+  local_auth: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+  # Code generation
+  build_runner: ^2.4.12
+  freezed: ^2.5.7
+  riverpod_generator: ^2.6.1
+  json_serializable: ^6.8.0
+
+  # Testing
+  mocktail: ^1.0.4
+  firebase_auth_mocks: ^0.14.0
+  fake_cloud_firestore: ^3.0.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/animations/

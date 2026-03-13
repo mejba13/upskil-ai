@@ -151,6 +151,7 @@ test('loadHome() reads experienceLevel from Firestore', () async {
       .loadHome('user_exp');
 
   final state = container.read(homeNotifierProvider);
+  expect(state, isA<_Loaded>(), reason: 'loadHome should transition to loaded');
   state.whenOrNull(
     loaded: (displayName, xp, streakDays, completedLessons,
         dailyLessonId, dailyTrack, dailySkill, dailyIndex,
@@ -172,6 +173,7 @@ test('loadHome() defaults experienceLevel to beginner when absent', () async {
       .loadHome('user_noexp');
 
   final state = container.read(homeNotifierProvider);
+  expect(state, isA<_Loaded>(), reason: 'loadHome should transition to loaded');
   state.whenOrNull(
     loaded: (displayName, xp, streakDays, completedLessons,
         dailyLessonId, dailyTrack, dailySkill, dailyIndex,
@@ -191,6 +193,7 @@ test('loadHome() uses CareerSkillMap.tracks for known track', () async {
       .loadHome('user_track');
 
   final state = container.read(homeNotifierProvider);
+  expect(state, isA<_Loaded>(), reason: 'loadHome should transition to loaded');
   state.whenOrNull(
     loaded: (displayName, xp, streakDays, completedLessons,
         dailyLessonId, dailyTrack, dailySkill, dailyIndex,
@@ -214,7 +217,7 @@ test('loadHome() transitions to loaded with correct stats', () async {
     'xp': 50,
     'streakDays': 7,
     'completedLessons': ['lesson1', 'lesson2', 'lesson3'],
-    'track': 'flutter',
+    'track': 'Mobile Development',
     'experienceLevel': 'beginner',
   });
 
@@ -241,7 +244,7 @@ test('loadHome() transitions to loaded with correct stats', () async {
       expect(xp, 50);
       expect(streakDays, 7);
       expect(completedLessons, 3);
-      expect(dailyTrack, 'flutter');
+      expect(dailyTrack, 'Mobile Development');
       expect(experienceLevel, 'beginner');
     },
   );
@@ -830,7 +833,7 @@ class UpSkilApp extends ConsumerWidget {
 }
 ```
 
-- [ ] **Step 2: Verify compile (if `firebase_options.dart` exists)**
+- [ ] **Step 2: Run flutter analyze**
 
 ```bash
 cd /Users/mejba/AndroidStudioProjects/upskil-ai && flutter analyze
@@ -838,7 +841,7 @@ cd /Users/mejba/AndroidStudioProjects/upskil-ai && flutter analyze
 
 Expected: `No issues found!`
 
-If `firebase_options.dart` does not exist yet, skip this step — the file will not compile until `flutterfire configure` is run.
+If `firebase_options.dart` does not yet exist (i.e., `flutterfire configure` has not been run), `flutter analyze` will report a `Target of URI doesn't exist: 'firebase_options.dart'` error. This is expected and does NOT mean the code is wrong. Complete the manual Firebase setup steps from spec §1.1, run `flutterfire configure`, then re-run `flutter analyze` to confirm `No issues found!` before committing.
 
 - [ ] **Step 3: Commit**
 
@@ -1215,7 +1218,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
   }
 
   void _onTabChanged() {
-    if (!_tabController.indexIsChanging) return;
+    if (_tabController.indexIsChanging) return;
     final track = _trackKeys[_tabController.index];
     ref.read(learnNotifierProvider.notifier).selectTrack(track);
   }
@@ -1408,30 +1411,12 @@ Create `test/features/profile/presentation/notifiers/profile_notifier_test.dart`
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upskil_ai/core/providers/firestore_provider.dart';
-import 'package:upskil_ai/features/auth/domain/entities/user_entity.dart';
-import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
-import 'package:upskil_ai/features/home/presentation/notifiers/home_notifier.dart';
-import 'package:upskil_ai/features/home/presentation/notifiers/home_state.dart';
 import 'package:upskil_ai/features/profile/presentation/notifiers/profile_notifier.dart';
 import 'package:upskil_ai/features/profile/presentation/notifiers/profile_state.dart';
 
-// --- Mocks ---
-
-class MockAuthNotifier extends Mock implements AuthNotifier {}
-class MockHomeNotifier extends Mock implements HomeNotifier {}
-
-// Fake UserEntity for fallback registration
-class FakeUserEntity extends Fake implements UserEntity {}
-
 void main() {
-  setUpAll(() {
-    registerFallbackValue(FakeUserEntity());
-    registerFallbackValue(const AsyncData<UserEntity?>(null));
-  });
-
   group('ProfileNotifier', () {
     late FakeFirebaseFirestore fakeFirestore;
     late ProviderContainer container;
@@ -1613,10 +1598,10 @@ void main() {
         () async {
       // We cannot easily mock AsyncNotifierProvider with mocktail,
       // so we verify the sign-out via the real auth notifier chain.
-      // For unit testing, we confirm the method call does not throw
-      // when the authRepository is not wired (it will throw
-      // UnimplementedError, which means it reached the delegate).
-      expect(
+      // For unit testing, we confirm the method call throws
+      // UnimplementedError (authRepository is not wired in this container),
+      // which confirms it reached the delegate.
+      await expectLater(
         () async => container
             .read(profileNotifierProvider.notifier)
             .signOut(),
@@ -1629,7 +1614,7 @@ void main() {
     // ─────────────────────────────────────────────────────────────
 
     test(
-        'deleteAccount deletes the Firestore users/{uid} doc (mocked auth path)',
+        'deleteAccount transitions to ProfileStateError when FirebaseAuth.currentUser is null',
         () async {
       SharedPreferences.setMockInitialValues({});
       await fakeFirestore.collection('users').doc('u5').set({
@@ -1645,14 +1630,17 @@ void main() {
           .read(profileNotifierProvider.notifier)
           .loadProfile('u5');
 
-      // Call deleteAccountFirestoreOnly — a test-only helper that
-      // deletes the Firestore doc without touching FirebaseAuth.
-      // See NOTE in Task 5 implementation section.
-      await fakeFirestore.collection('users').doc('u5').delete();
+      // In a unit test environment FirebaseAuth.instance.currentUser is null,
+      // so currentUser! throws a StateError/TypeError.
+      // deleteAccount catches this via the generic catch block and
+      // transitions to ProfileStateError. This verifies the notifier's
+      // error handling path.
+      await container
+          .read(profileNotifierProvider.notifier)
+          .deleteAccount('u5', 'password');
 
-      final doc =
-          await fakeFirestore.collection('users').doc('u5').get();
-      expect(doc.exists, false);
+      final state = container.read(profileNotifierProvider);
+      expect(state, isA<ProfileStateError>());
     });
   });
 }
@@ -2419,10 +2407,19 @@ cd /Users/mejba/AndroidStudioProjects/upskil-ai && flutter analyze
 
 Expected: `No issues found!`
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Verify no uncommitted changes**
+
+After completing Tasks 4 and 6, all `app_router.dart` changes were already staged and committed in their respective tasks. Confirm the working tree is clean:
 
 ```bash
-cd /Users/mejba/AndroidStudioProjects/upskil-ai && git add lib/core/router/app_router.dart && git commit -m "feat: wire LearnScreen and ProfileScreen into router"
+cd /Users/mejba/AndroidStudioProjects/upskil-ai && git status
+```
+
+Expected: `nothing to commit, working tree clean`
+
+If any unstaged changes remain (e.g., from a missed `git add`), stage and commit them now:
+```bash
+git add -A && git commit -m "chore: final Sprint 4 cleanup"
 ```
 
 ---

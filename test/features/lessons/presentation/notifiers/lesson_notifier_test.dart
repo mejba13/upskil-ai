@@ -273,5 +273,98 @@ void main() {
       );
       expect(wasQuizComplete, isTrue, reason: 'Expected quizComplete state');
     });
+
+    test('completeLesson succeeds and updates lesson to isCompleted=true',
+        () async {
+      when(() => repo.getLesson(
+            uid: any(named: 'uid'),
+            track: any(named: 'track'),
+            skill: any(named: 'skill'),
+            lessonIndex: any(named: 'lessonIndex'),
+            experienceLevel: any(named: 'experienceLevel'),
+          )).thenAnswer((_) async => (_lesson, null));
+
+      when(() => repo.markLessonComplete(
+            uid: any(named: 'uid'),
+            lessonId: any(named: 'lessonId'),
+            xpEarned: any(named: 'xpEarned'),
+          )).thenAnswer((_) async => null);
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final notifier =
+          container.read(lessonNotifierProvider('test_lesson_0').notifier);
+
+      await notifier.loadLesson(
+        uid: 'uid1',
+        track: 'Mobile Development',
+        skill: 'Flutter',
+        index: 0,
+        experienceLevel: 'beginner',
+      );
+      notifier.startQuiz();
+
+      // Answer all 5 questions and finish the quiz
+      final answers = [0, 1, 2, 3, 0]; // all correct
+      for (int i = 0; i < _quiz.length; i++) {
+        notifier.selectAnswer(answers[i]);
+        await notifier.nextQuestion();
+      }
+
+      await notifier.completeLesson(uid: 'uid1', xpEarned: 10);
+
+      final state = container.read(lessonNotifierProvider('test_lesson_0'));
+      bool wasQuizComplete = false;
+      state.mapOrNull(
+        quizComplete: (s) {
+          wasQuizComplete = true;
+          expect(s.lesson.isCompleted, isTrue);
+          expect(s.score, 5);
+        },
+      );
+      expect(wasQuizComplete, isTrue, reason: 'Expected quizComplete state after completeLesson');
+    });
+
+    test('completeLesson on repo failure transitions to error state', () async {
+      when(() => repo.getLesson(
+            uid: any(named: 'uid'),
+            track: any(named: 'track'),
+            skill: any(named: 'skill'),
+            lessonIndex: any(named: 'lessonIndex'),
+            experienceLevel: any(named: 'experienceLevel'),
+          )).thenAnswer((_) async => (_lesson, null));
+
+      when(() => repo.markLessonComplete(
+            uid: any(named: 'uid'),
+            lessonId: any(named: 'lessonId'),
+            xpEarned: any(named: 'xpEarned'),
+          )).thenAnswer((_) async => const ServerFailure('Failed to save progress'));
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final notifier =
+          container.read(lessonNotifierProvider('test_lesson_0').notifier);
+
+      await notifier.loadLesson(
+        uid: 'uid1',
+        track: 'Mobile Development',
+        skill: 'Flutter',
+        index: 0,
+        experienceLevel: 'beginner',
+      );
+      notifier.startQuiz();
+
+      // Answer all 5 questions and finish the quiz
+      final answers = [0, 1, 2, 3, 0]; // all correct
+      for (int i = 0; i < _quiz.length; i++) {
+        notifier.selectAnswer(answers[i]);
+        await notifier.nextQuestion();
+      }
+
+      await notifier.completeLesson(uid: 'uid1', xpEarned: 10);
+
+      final state = container.read(lessonNotifierProvider('test_lesson_0'));
+      expect(state, const LessonState.error(message: 'Failed to save progress'));
+    });
   });
 }

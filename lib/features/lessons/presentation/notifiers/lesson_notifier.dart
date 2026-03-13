@@ -96,16 +96,31 @@ class LessonNotifier extends FamilyNotifier<LessonState, String> {
     required String uid,
     required int xpEarned,
   }) async {
-    final current = state;
-    current.mapOrNull(
-      quizComplete: (s) async {
-        final repo = ref.read(lessonRepositoryProvider);
-        await repo.markLessonComplete(
-          uid: uid,
-          lessonId: s.lesson.id,
-          xpEarned: xpEarned,
-        );
+    // Extract quiz-complete data; return early if not in that state.
+    LessonEntity? completedLesson;
+    int? completedScore;
+    state.mapOrNull(
+      quizComplete: (s) {
+        completedLesson = s.lesson;
+        completedScore = s.score;
       },
     );
+    if (completedLesson == null || completedScore == null) return;
+
+    final repo = ref.read(lessonRepositoryProvider);
+    final failure = await repo.markLessonComplete(
+      uid: uid,
+      lessonId: completedLesson!.id,
+      xpEarned: xpEarned,
+    );
+
+    if (failure != null) {
+      state = LessonState.error(message: failure.message);
+    } else {
+      state = LessonState.quizComplete(
+        lesson: completedLesson!.copyWith(isCompleted: true),
+        score: completedScore!,
+      );
+    }
   }
 }

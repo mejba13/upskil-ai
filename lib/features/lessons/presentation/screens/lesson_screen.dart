@@ -12,12 +12,14 @@ class LessonScreen extends ConsumerStatefulWidget {
     required this.track,
     required this.skill,
     required this.index,
+    required this.experienceLevel,
   });
 
   final String lessonId;
   final String track;
   final String skill;
   final int index;
+  final String experienceLevel;
 
   @override
   ConsumerState<LessonScreen> createState() => _LessonScreenState();
@@ -29,14 +31,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     super.initState();
     // Load the lesson after the first frame so the provider is ready
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final uid =
-          ref.read(authNotifierProvider).valueOrNull?.uid ?? '';
+      final uid = ref.read(authNotifierProvider).valueOrNull?.uid;
+      if (uid == null || uid.isEmpty) return;
       ref.read(lessonNotifierProvider(widget.lessonId).notifier).loadLesson(
             uid: uid,
             track: widget.track,
             skill: widget.skill,
             index: widget.index,
-            experienceLevel: 'beginner',
+            experienceLevel: widget.experienceLevel,
           );
     });
   }
@@ -72,7 +74,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 ElevatedButton(
                   onPressed: () {
                     final uid =
-                        ref.read(authNotifierProvider).valueOrNull?.uid ?? '';
+                        ref.read(authNotifierProvider).valueOrNull?.uid;
+                    if (uid == null || uid.isEmpty) return;
                     ref
                         .read(lessonNotifierProvider(widget.lessonId).notifier)
                         .loadLesson(
@@ -80,7 +83,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                           track: widget.track,
                           skill: widget.skill,
                           index: widget.index,
-                          experienceLevel: 'beginner',
+                          experienceLevel: widget.experienceLevel,
                         );
                   },
                   child: const Text('Retry'),
@@ -92,7 +95,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ),
       loaded: (lesson) => _LessonContent(
         lesson: lesson,
-        lessonId: widget.lessonId,
         onStartQuiz: () {
           ref
               .read(lessonNotifierProvider(widget.lessonId).notifier)
@@ -112,9 +114,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       quizComplete: (lesson, score) => _QuizResult(
         lesson: lesson,
         score: score,
-        lessonId: widget.lessonId,
-        uid: ref.read(authNotifierProvider).valueOrNull?.uid ?? '',
-        onDone: () => Navigator.of(context).pop(),
+        onComplete: () async {
+          final uid = ref.read(authNotifierProvider).valueOrNull?.uid;
+          if (uid == null || uid.isEmpty) return;
+          await ref
+              .read(lessonNotifierProvider(widget.lessonId).notifier)
+              .completeLesson(uid: uid, xpEarned: score * 2);
+          if (context.mounted) Navigator.of(context).pop();
+        },
         onRetry: () {
           ref
               .read(lessonNotifierProvider(widget.lessonId).notifier)
@@ -132,12 +139,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 class _LessonContent extends StatelessWidget {
   const _LessonContent({
     required this.lesson,
-    required this.lessonId,
     required this.onStartQuiz,
   });
 
   final LessonEntity lesson;
-  final String lessonId;
   final VoidCallback onStartQuiz;
 
   @override
@@ -253,17 +258,13 @@ class _QuizResult extends StatelessWidget {
   const _QuizResult({
     required this.lesson,
     required this.score,
-    required this.lessonId,
-    required this.uid,
-    required this.onDone,
+    required this.onComplete,
     required this.onRetry,
   });
 
   final LessonEntity lesson;
   final int score;
-  final String lessonId;
-  final String uid;
-  final VoidCallback onDone;
+  final Future<void> Function() onComplete;
   final VoidCallback onRetry;
 
   @override
@@ -301,7 +302,7 @@ class _QuizResult extends StatelessWidget {
               const SizedBox(height: 32),
               if (passed)
                 ElevatedButton(
-                  onPressed: onDone,
+                  onPressed: onComplete,
                   child: const Text('Done'),
                 )
               else

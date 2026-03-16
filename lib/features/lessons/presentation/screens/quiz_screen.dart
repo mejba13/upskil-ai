@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upskil_ai/core/constants/app_durations.dart';
+import 'package:upskil_ai/core/theme/app_colors.dart';
+import 'package:upskil_ai/core/theme/app_spacing.dart';
 import 'package:upskil_ai/features/lessons/domain/entities/lesson_entity.dart';
 import 'package:upskil_ai/features/lessons/domain/entities/quiz_question_entity.dart';
 import 'package:upskil_ai/features/lessons/presentation/notifiers/lesson_notifier.dart';
@@ -82,27 +84,42 @@ class _QuizViewState extends ConsumerState<QuizView> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Question ${widget.questionIndex + 1} of $total'),
+        title: Text(
+          'Question ${widget.questionIndex + 1} of $total',
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: AppColors.surface,
+        elevation: 0,
         automaticallyImplyLeading: false,
       ),
       body: Column(
         children: [
-          // Progress indicator
+          // ── Progress indicator ──
           LinearProgressIndicator(
             value: (widget.questionIndex + 1) / total,
+            color: AppColors.primary,
+            backgroundColor: AppColors.borderLight,
+            minHeight: 4,
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     question.question,
-                    style: theme.textTheme.titleLarge,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.lg),
                   ..._buildOptions(context, question),
                 ],
               ),
@@ -115,39 +132,77 @@ class _QuizViewState extends ConsumerState<QuizView> {
 
   List<Widget> _buildOptions(
       BuildContext context, QuizQuestionEntity question) {
+    final theme = Theme.of(context);
+
     return List.generate(question.options.length, (i) {
       final isSelected = widget.selectedAnswer == i;
       final isCorrect = question.answerIndex == i;
 
-      Color? tileColor;
+      // Determine styling based on state
+      Color bgColor = AppColors.surfaceMuted;
+      Color borderColor = AppColors.border;
+      Widget? trailingIcon;
+
       if (widget.showFeedback) {
         if (isCorrect) {
-          tileColor = Colors.green.shade100;
+          bgColor = AppColors.success.withValues(alpha: 0.1);
+          borderColor = AppColors.success;
+          trailingIcon = const Icon(
+            Icons.check_circle,
+            color: AppColors.success,
+            size: 22,
+          );
         } else if (isSelected && !isCorrect) {
-          tileColor = Colors.red.shade100;
+          bgColor = AppColors.error.withValues(alpha: 0.1);
+          borderColor = AppColors.error;
+          trailingIcon = const Icon(
+            Icons.close,
+            color: AppColors.error,
+            size: 22,
+          );
         }
+      } else if (isSelected) {
+        bgColor = AppColors.primary.withValues(alpha: 0.05);
+        borderColor = AppColors.primary;
       }
 
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: ListTile(
-          tileColor: tileColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: BorderSide(
-              color: widget.showFeedback && isCorrect
-                  ? Colors.green
-                  : widget.showFeedback && isSelected
-                      ? Colors.red
-                      : Colors.grey.shade300,
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Material(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: widget.showFeedback
+                ? null
+                : () => ref
+                    .read(lessonNotifierProvider(widget.lessonId).notifier)
+                    .selectAnswer(i),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: borderColor, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      question.options[i],
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (trailingIcon != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    trailingIcon,
+                  ],
+                ],
+              ),
             ),
           ),
-          title: Text(question.options[i]),
-          onTap: widget.showFeedback
-              ? null
-              : () => ref
-                  .read(lessonNotifierProvider(widget.lessonId).notifier)
-                  .selectAnswer(i),
         ),
       );
     });
@@ -177,8 +232,24 @@ class QuizScreen extends ConsumerWidget {
         answers: answers,
       ),
       orElse: () => Scaffold(
-        appBar: AppBar(title: const Text('Quiz')),
-        body: const Center(child: Text('No active quiz')),
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(
+            'Quiz',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+        ),
+        body: const Center(
+          child: Text(
+            'No active quiz',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
       ),
     );
   }

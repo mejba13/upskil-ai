@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:upskil_ai/core/theme/app_colors.dart';
+import 'package:upskil_ai/core/theme/app_spacing.dart';
 import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 import 'package:upskil_ai/features/lessons/domain/entities/lesson_entity.dart';
 import 'package:upskil_ai/features/lessons/presentation/notifiers/lesson_notifier.dart';
@@ -49,44 +52,79 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     return state.when(
       initial: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       ),
       loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       ),
       error: (message) => Scaffold(
-        appBar: AppBar(title: const Text('Lesson')),
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(
+            'Lesson',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        ),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 48,
+                  color: AppColors.error,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.copyWith(color: Colors.red),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: AppColors.error,
+                      ),
                 ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () {
-                    final uid =
-                        ref.read(authNotifierProvider).valueOrNull?.uid;
-                    if (uid == null || uid.isEmpty) return;
-                    ref
-                        .read(lessonNotifierProvider(widget.lessonId).notifier)
-                        .loadLesson(
-                          uid: uid,
-                          track: widget.track,
-                          skill: widget.skill,
-                          index: widget.index,
-                          experienceLevel: widget.experienceLevel,
-                        );
-                  },
-                  child: const Text('Retry'),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final uid =
+                          ref.read(authNotifierProvider).valueOrNull?.uid;
+                      if (uid == null || uid.isEmpty) return;
+                      ref
+                          .read(lessonNotifierProvider(widget.lessonId).notifier)
+                          .loadLesson(
+                            uid: uid,
+                            track: widget.track,
+                            skill: widget.skill,
+                            index: widget.index,
+                            experienceLevel: widget.experienceLevel,
+                          );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.md),
+                      ),
+                    ),
+                    child: const Text('Retry'),
+                  ),
                 ),
               ],
             ),
@@ -150,99 +188,222 @@ class _LessonContent extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
           lesson.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header chips
-            Wrap(
-              spacing: 8,
+            // ── Header chips ──
+            Row(
               children: [
-                Chip(label: Text('${lesson.readTimeMin} min read')),
-                if (lesson.isCompleted)
-                  const Chip(
-                    label: Text('Completed'),
-                    backgroundColor: Colors.green,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 4,
+                    vertical: AppSpacing.xs + 2,
                   ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.xxl),
+                  ),
+                  child: Text(
+                    '${lesson.readTimeMin} min read',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                if (lesson.isCompleted) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm + 4,
+                      vertical: AppSpacing.xs + 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.success,
+                      borderRadius: BorderRadius.circular(AppRadius.xxl),
+                    ),
+                    child: Text(
+                      'Completed',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Summary
-            Text('Summary', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(lesson.summary, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 24),
+            // ── Summary ──
+            Text(
+              'Summary',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              lesson.summary,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Key Concepts
-            Text('Key Concepts', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
+            // ── Key Concepts ──
+            Text(
+              'Key Concepts',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: lesson.keyConcepts
-                  .map((c) => Chip(
-                        label: Text(c),
-                        shape: const StadiumBorder(
-                          side: BorderSide(color: Colors.blueGrey),
+                  .map(
+                    (c) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 4,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(AppRadius.xxl),
+                      ),
+                      child: Text(
+                        c,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w500,
                         ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Code Example (omitted if empty)
+            // ── Code Example ──
             if (lesson.codeExample.isNotEmpty) ...[
-              Text('Code Example', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm + 4,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text(
+                  'Code',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: SelectableText(
                   lesson.codeExample,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
+                  style: GoogleFonts.jetBrainsMono(
                     color: Colors.white,
                     fontSize: 13,
+                    height: 1.5,
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
             ],
 
-            // Project Task
-            Text('Project Task', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(lesson.projectTask,
-                    style: theme.textTheme.bodyMedium),
+            // ── Project Task ──
+            Text(
+              'Project Task',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: AppColors.primary,
+                    width: 3,
+                  ),
+                ),
+              ),
+              padding: const EdgeInsets.only(left: AppSpacing.md),
+              child: Text(
+                lesson.projectTask,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
 
-            // Start Quiz button
+            // ── Take Quiz button ──
             SizedBox(
               width: double.infinity,
+              height: 52,
               child: ElevatedButton(
                 onPressed: onStartQuiz,
-                child: const Text('Take Quiz'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Take Quiz',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.sm),
+                    Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
           ],
         ),
       ),
@@ -271,45 +432,115 @@ class _QuizResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = lesson.quiz.length;
     final passed = score / total >= 0.6;
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Quiz Result')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(
+          'Quiz Result',
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+      ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // ── Result icon ──
+              Icon(
+                passed ? Icons.check_circle : Icons.refresh,
+                size: 64,
+                color: passed ? AppColors.success : AppColors.error,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // ── Result text ──
               Text(
-                passed ? 'Well done! +10 XP' : 'Almost! Review and try again',
-                style: Theme.of(context).textTheme.headlineSmall,
+                passed ? 'Well done!' : 'Almost there!',
+                style: theme.textTheme.displaySmall?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
+
+              // ── Score ──
               Text(
                 '$score / $total correct',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                passed ? 'Passed' : 'Failed',
-                style: TextStyle(
-                  color: passed ? Colors.green : Colors.red,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 32),
-              if (passed)
-                ElevatedButton(
-                  onPressed: onComplete,
-                  child: const Text('Done'),
-                )
-              else
-                ElevatedButton(
-                  onPressed: onRetry,
-                  child: const Text('Try Again'),
+              const SizedBox(height: AppSpacing.md),
+
+              // ── Passed / Failed badge ──
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs + 2,
                 ),
+                decoration: BoxDecoration(
+                  color: passed
+                      ? AppColors.success.withValues(alpha: 0.1)
+                      : AppColors.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppRadius.xxl),
+                ),
+                child: Text(
+                  passed ? 'Passed' : 'Failed',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: passed ? AppColors.success : AppColors.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+
+              // ── XP earned ──
+              if (passed) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  '+10 XP',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: AppSpacing.xl),
+
+              // ── Action button ──
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: passed ? onComplete : onRetry,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  child: Text(
+                    passed ? 'Done' : 'Try Again',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

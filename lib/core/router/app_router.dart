@@ -3,17 +3,54 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upskil_ai/core/constants/app_routes.dart';
 import 'package:upskil_ai/core/router/app_shell.dart';
+import 'package:upskil_ai/features/auth/domain/entities/user_entity.dart';
 import 'package:upskil_ai/features/auth/presentation/notifiers/auth_notifier.dart';
 import 'package:upskil_ai/features/auth/presentation/screens/login_screen.dart';
 import 'package:upskil_ai/features/auth/presentation/screens/signup_screen.dart';
 import 'package:upskil_ai/features/home/presentation/screens/home_screen.dart';
-import 'package:upskil_ai/features/home/presentation/screens/learn_screen.dart';
-import 'package:upskil_ai/features/home/presentation/screens/profile_screen.dart';
+import 'package:upskil_ai/features/learn/presentation/screens/learn_screen.dart';
 import 'package:upskil_ai/features/lessons/presentation/screens/lesson_screen.dart';
 import 'package:upskil_ai/features/lessons/presentation/screens/quiz_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/assessment_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:upskil_ai/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:upskil_ai/features/profile/presentation/screens/profile_screen.dart';
+
+/// Pure function for redirect logic — testable without GoRouter.
+String? computeRedirect({
+  required UserEntity? user,
+  required bool isLoading,
+  required String location,
+}) {
+  if (isLoading) return null;
+
+  final onPublicRoute = location == AppRoutes.splash ||
+      location == AppRoutes.welcome ||
+      location == AppRoutes.login ||
+      location == AppRoutes.signup;
+
+  if (user == null) {
+    if (onPublicRoute) return null;
+    return AppRoutes.welcome;
+  }
+
+  // Signed in but onboarding not complete
+  if (user.isNewUser && location != AppRoutes.assessment) {
+    return AppRoutes.assessment;
+  }
+
+  // Signed in and onboarding complete — redirect away from assessment
+  if (!user.isNewUser && location == AppRoutes.assessment) {
+    return AppRoutes.home;
+  }
+
+  // Signed in and onboarding complete — redirect away from public routes
+  if (!user.isNewUser && onPublicRoute) {
+    return AppRoutes.home;
+  }
+
+  return null;
+}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Bridge Riverpod auth state changes to GoRouter's refreshListenable
@@ -26,35 +63,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: listenable,
     redirect: (context, state) {
       final authState = ref.read(authNotifierProvider);
-      final isLoading = authState.isLoading;
-      final user = authState.valueOrNull;
-
-      // Don't redirect while loading
-      if (isLoading) return null;
-
-      final location = state.uri.toString();
-      final onPublicRoute = location == AppRoutes.splash ||
-          location == AppRoutes.welcome ||
-          location == AppRoutes.login ||
-          location == AppRoutes.signup;
-
-      if (user == null) {
-        // Not signed in — allow public routes
-        if (onPublicRoute) return null;
-        return AppRoutes.welcome;
-      }
-
-      // Signed in but onboarding not complete
-      if (user.isNewUser && location != AppRoutes.assessment) {
-        return AppRoutes.assessment;
-      }
-
-      // Signed in and onboarding complete — send to home if on public route
-      if (!user.isNewUser && onPublicRoute) {
-        return AppRoutes.home;
-      }
-
-      return null;
+      return computeRedirect(
+        user: authState.valueOrNull,
+        isLoading: authState.isLoading,
+        location: state.uri.toString(),
+      );
     },
     routes: [
       // Public / onboarding routes (no shell)

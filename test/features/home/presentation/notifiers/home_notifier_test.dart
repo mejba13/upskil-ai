@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upskil_ai/core/constants/app_routes.dart';
 import 'package:upskil_ai/core/providers/firestore_provider.dart';
 import 'package:upskil_ai/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:upskil_ai/features/home/presentation/notifiers/home_state.dart';
@@ -35,7 +36,8 @@ void main() {
         'xp': 50,
         'streakDays': 7,
         'completedLessons': ['lesson1', 'lesson2', 'lesson3'],
-        'track': 'flutter',
+        'track': 'Mobile Development',
+        'experienceLevel': 'beginner',
       });
 
       await container
@@ -55,12 +57,14 @@ void main() {
           dailyTrack,
           dailySkill,
           dailyIndex,
+          experienceLevel,
         ) {
           expect(displayName, 'Alice');
           expect(xp, 50);
           expect(streakDays, 7);
           expect(completedLessons, 3);
-          expect(dailyTrack, 'flutter');
+          expect(dailyTrack, 'Mobile Development');
+          expect(experienceLevel, 'beginner');
         },
       );
     });
@@ -68,7 +72,6 @@ void main() {
     test(
         'loadHome() with non-existent document loads with default values',
         () async {
-      // No document in Firestore — fake_cloud_firestore returns empty data
       await container
           .read(homeNotifierProvider.notifier)
           .loadHome('nonexistent_user');
@@ -76,16 +79,15 @@ void main() {
       final state = container.read(homeNotifierProvider);
       state.when(
         loading: () => fail('expected loaded or error'),
-        error: (msg) {
-          // Acceptable if Firestore throws — but fake returns empty doc
-          fail('unexpected error: $msg');
-        },
+        error: (msg) => fail('unexpected error: $msg'),
         loaded: (displayName, xp, streakDays, completedLessons,
-            dailyLessonId, dailyTrack, dailySkill, dailyIndex) {
+            dailyLessonId, dailyTrack, dailySkill, dailyIndex,
+            experienceLevel) {
           expect(displayName, 'Learner');
           expect(xp, 0);
           expect(streakDays, 0);
           expect(completedLessons, 0);
+          expect(experienceLevel, 'beginner');
         },
       );
     });
@@ -93,7 +95,7 @@ void main() {
     test('daily lesson skill is deterministic (same day → same result)',
         () async {
       await fakeFirestore.collection('users').doc('user_det').set({
-        'track': 'flutter',
+        'track': 'Mobile Development',
       });
 
       await container
@@ -109,10 +111,10 @@ void main() {
       String? skill1;
       String? skill2;
       state1.whenOrNull(
-          loaded: (_, __, ___, ____, _____, ______, skill, _______) =>
+          loaded: (_, __, ___, ____, _____, ______, skill, _______, ________) =>
               skill1 = skill);
       state2.whenOrNull(
-          loaded: (_, __, ___, ____, _____, ______, skill, _______) =>
+          loaded: (_, __, ___, ____, _____, ______, skill, _______, ________) =>
               skill2 = skill);
 
       expect(skill1, isNotNull);
@@ -121,7 +123,7 @@ void main() {
 
     test('daily lesson id matches lessonId function output', () async {
       await fakeFirestore.collection('users').doc('user_id').set({
-        'track': 'python',
+        'track': 'Mobile Development',
       });
 
       await container
@@ -131,13 +133,74 @@ void main() {
       final state = container.read(homeNotifierProvider);
       state.whenOrNull(
         loaded: (_, __, ___, ____, dailyLessonId, dailyTrack, dailySkill,
-            dailyIndex) {
+            dailyIndex, _________) {
           final expectedId = lessonId(
             track: dailyTrack,
             skill: dailySkill,
             index: dailyIndex,
           );
           expect(dailyLessonId, expectedId);
+        },
+      );
+    });
+
+    test('loadHome() reads experienceLevel from Firestore', () async {
+      await fakeFirestore.collection('users').doc('user_exp').set({
+        'displayName': 'Bob',
+        'track': 'Mobile Development',
+        'experienceLevel': 'intermediate',
+      });
+
+      await container
+          .read(homeNotifierProvider.notifier)
+          .loadHome('user_exp');
+
+      final state = container.read(homeNotifierProvider);
+      state.whenOrNull(
+        loaded: (_, __, ___, ____, _____, ______, _______, ________,
+            experienceLevel) {
+          expect(experienceLevel, 'intermediate');
+        },
+      );
+    });
+
+    test('loadHome() defaults experienceLevel to beginner when absent',
+        () async {
+      await fakeFirestore.collection('users').doc('user_noexp').set({
+        'displayName': 'Carol',
+        'track': 'Mobile Development',
+      });
+
+      await container
+          .read(homeNotifierProvider.notifier)
+          .loadHome('user_noexp');
+
+      final state = container.read(homeNotifierProvider);
+      state.whenOrNull(
+        loaded: (_, __, ___, ____, _____, ______, _______, ________,
+            experienceLevel) {
+          expect(experienceLevel, 'beginner');
+        },
+      );
+    });
+
+    test('loadHome() uses CareerSkillMap.tracks for known track', () async {
+      await fakeFirestore.collection('users').doc('user_track').set({
+        'track': 'Mobile Development',
+      });
+
+      await container
+          .read(homeNotifierProvider.notifier)
+          .loadHome('user_track');
+
+      final state = container.read(homeNotifierProvider);
+      state.whenOrNull(
+        loaded: (_, __, ___, ____, _____, ______, dailySkill, ________,
+            _________) {
+          expect(
+            CareerSkillMap.tracks['Mobile Development'],
+            contains(dailySkill),
+          );
         },
       );
     });

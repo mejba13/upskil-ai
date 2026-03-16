@@ -2,15 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upskil_ai/core/theme/app_colors.dart';
 import 'package:upskil_ai/core/theme/app_spacing.dart';
+import 'package:upskil_ai/core/widgets/animated_entrance.dart';
 import 'package:upskil_ai/features/onboarding/presentation/notifiers/onboarding_notifier.dart';
 
 class StepExperienceLevel extends ConsumerWidget {
   const StepExperienceLevel({super.key});
 
   static const _levels = [
-    (id: 'beginner', label: 'Beginner', description: 'Just starting out'),
-    (id: 'intermediate', label: 'Intermediate', description: '1–3 years experience'),
-    (id: 'advanced', label: 'Advanced', description: '3+ years experience'),
+    (
+      id: 'beginner',
+      label: 'Beginner',
+      description: 'Just starting out',
+      icon: Icons.emoji_nature_rounded,
+    ),
+    (
+      id: 'intermediate',
+      label: 'Intermediate',
+      description: '1-3 years experience',
+      icon: Icons.trending_up_rounded,
+    ),
+    (
+      id: 'advanced',
+      label: 'Advanced',
+      description: '3+ years experience',
+      icon: Icons.rocket_launch_rounded,
+    ),
   ];
 
   @override
@@ -19,31 +35,38 @@ class StepExperienceLevel extends ConsumerWidget {
     final notifier = ref.read(onboardingNotifierProvider.notifier);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'What\'s your experience level?',
-            style: Theme.of(context).textTheme.headlineLarge,
+            "What's your\nexperience level?",
+            style: Theme.of(context).textTheme.displaySmall,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'This helps us calibrate the difficulty of your lessons.',
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          ..._levels.map(
-            (level) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _LevelCard(
-                id: level.id,
-                label: level.label,
-                description: level.description,
-                isSelected: selected == level.id,
-                onTap: () => notifier.setExperienceLevel(level.id),
-              ),
-            ),
+          ...AnimatedEntrance.staggered(
+            children: _levels
+                .map(
+                  (level) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _LevelCard(
+                      id: level.id,
+                      label: level.label,
+                      description: level.description,
+                      icon: level.icon,
+                      isSelected: selected == level.id,
+                      onTap: () => notifier.setExperienceLevel(level.id),
+                    ),
+                  ),
+                )
+                .toList(),
           ),
         ],
       ),
@@ -56,6 +79,7 @@ class _LevelCard extends StatelessWidget {
     required this.id,
     required this.label,
     required this.description,
+    required this.icon,
     required this.isSelected,
     required this.onTap,
   });
@@ -63,55 +87,81 @@ class _LevelCard extends StatelessWidget {
   final String id;
   final String label;
   final String description;
+  final IconData icon;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(AppSpacing.md),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryBlue.withValues(alpha: 0.08)
-              : Colors.white,
+              ? AppColors.primary.withValues(alpha: 0.06)
+              : AppColors.surface,
           border: Border.all(
-            color: isSelected ? AppColors.primaryBlue : const Color(0xFFDDE0E6),
-            width: isSelected ? 2 : 1,
+            color: isSelected ? AppColors.primary : AppColors.border,
+            width: isSelected ? 1.5 : 1,
           ),
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Row(
           children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                gradient: isSelected ? AppColors.primaryGradient : null,
+                color: isSelected ? null : AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(
+                icon,
+                size: 26,
+                color: isSelected ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     label,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: isSelected
-                              ? AppColors.primaryBlue
-                              : AppColors.textPrimary,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w400,
-                        ),
+                    style:
+                        Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : AppColors.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     description,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
                   ),
                 ],
               ),
             ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: AppColors.primaryBlue),
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: isSelected ? 1.0 : 0.0,
+              child: const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primary,
+                size: 22,
+              ),
+            ),
           ],
         ),
       ),

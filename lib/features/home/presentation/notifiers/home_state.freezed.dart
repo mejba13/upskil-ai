@@ -27,7 +27,8 @@ mixin _$HomeState {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)
+            int dailyIndex,
+            String experienceLevel)
         loaded,
     required TResult Function(String message) error,
   }) =>
@@ -43,7 +44,8 @@ mixin _$HomeState {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult? Function(String message)? error,
   }) =>
@@ -59,7 +61,8 @@ mixin _$HomeState {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -159,7 +162,8 @@ class _$LoadingImpl implements _Loading {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)
+            int dailyIndex,
+            String experienceLevel)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -178,7 +182,8 @@ class _$LoadingImpl implements _Loading {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -197,7 +202,8 @@ class _$LoadingImpl implements _Loading {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -261,7 +267,8 @@ abstract class _$$LoadedImplCopyWith<$Res> {
       String dailyLessonId,
       String dailyTrack,
       String dailySkill,
-      int dailyIndex});
+      int dailyIndex,
+      String experienceLevel});
 }
 
 /// @nodoc
@@ -285,6 +292,7 @@ class __$$LoadedImplCopyWithImpl<$Res>
     Object? dailyTrack = null,
     Object? dailySkill = null,
     Object? dailyIndex = null,
+    Object? experienceLevel = null,
   }) {
     return _then(_$LoadedImpl(
       displayName: null == displayName
@@ -319,6 +327,10 @@ class __$$LoadedImplCopyWithImpl<$Res>
           ? _value.dailyIndex
           : dailyIndex // ignore: cast_nullable_to_non_nullable
               as int,
+      experienceLevel: null == experienceLevel
+          ? _value.experienceLevel
+          : experienceLevel // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -334,7 +346,8 @@ class _$LoadedImpl implements _Loaded {
       required this.dailyLessonId,
       required this.dailyTrack,
       required this.dailySkill,
-      required this.dailyIndex});
+      required this.dailyIndex,
+      required this.experienceLevel});
 
   @override
   final String displayName;
@@ -352,10 +365,12 @@ class _$LoadedImpl implements _Loaded {
   final String dailySkill;
   @override
   final int dailyIndex;
+  @override
+  final String experienceLevel;
 
   @override
   String toString() {
-    return 'HomeState.loaded(displayName: $displayName, xp: $xp, streakDays: $streakDays, completedLessons: $completedLessons, dailyLessonId: $dailyLessonId, dailyTrack: $dailyTrack, dailySkill: $dailySkill, dailyIndex: $dailyIndex)';
+    return 'HomeState.loaded(displayName: $displayName, xp: $xp, streakDays: $streakDays, completedLessons: $completedLessons, dailyLessonId: $dailyLessonId, dailyTrack: $dailyTrack, dailySkill: $dailySkill, dailyIndex: $dailyIndex, experienceLevel: $experienceLevel)';
   }
 
   @override
@@ -377,12 +392,23 @@ class _$LoadedImpl implements _Loaded {
             (identical(other.dailySkill, dailySkill) ||
                 other.dailySkill == dailySkill) &&
             (identical(other.dailyIndex, dailyIndex) ||
-                other.dailyIndex == dailyIndex));
+                other.dailyIndex == dailyIndex) &&
+            (identical(other.experienceLevel, experienceLevel) ||
+                other.experienceLevel == experienceLevel));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, displayName, xp, streakDays,
-      completedLessons, dailyLessonId, dailyTrack, dailySkill, dailyIndex);
+  int get hashCode => Object.hash(
+      runtimeType,
+      displayName,
+      xp,
+      streakDays,
+      completedLessons,
+      dailyLessonId,
+      dailyTrack,
+      dailySkill,
+      dailyIndex,
+      experienceLevel);
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.
@@ -404,12 +430,13 @@ class _$LoadedImpl implements _Loaded {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)
+            int dailyIndex,
+            String experienceLevel)
         loaded,
     required TResult Function(String message) error,
   }) {
     return loaded(displayName, xp, streakDays, completedLessons, dailyLessonId,
-        dailyTrack, dailySkill, dailyIndex);
+        dailyTrack, dailySkill, dailyIndex, experienceLevel);
   }
 
   @override
@@ -424,12 +451,13 @@ class _$LoadedImpl implements _Loaded {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult? Function(String message)? error,
   }) {
     return loaded?.call(displayName, xp, streakDays, completedLessons,
-        dailyLessonId, dailyTrack, dailySkill, dailyIndex);
+        dailyLessonId, dailyTrack, dailySkill, dailyIndex, experienceLevel);
   }
 
   @override
@@ -444,14 +472,15 @@ class _$LoadedImpl implements _Loaded {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
       return loaded(displayName, xp, streakDays, completedLessons,
-          dailyLessonId, dailyTrack, dailySkill, dailyIndex);
+          dailyLessonId, dailyTrack, dailySkill, dailyIndex, experienceLevel);
     }
     return orElse();
   }
@@ -500,7 +529,8 @@ abstract class _Loaded implements HomeState {
       required final String dailyLessonId,
       required final String dailyTrack,
       required final String dailySkill,
-      required final int dailyIndex}) = _$LoadedImpl;
+      required final int dailyIndex,
+      required final String experienceLevel}) = _$LoadedImpl;
 
   String get displayName;
   int get xp;
@@ -510,6 +540,7 @@ abstract class _Loaded implements HomeState {
   String get dailyTrack;
   String get dailySkill;
   int get dailyIndex;
+  String get experienceLevel;
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.
@@ -595,7 +626,8 @@ class _$ErrorImpl implements _Error {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)
+            int dailyIndex,
+            String experienceLevel)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -614,7 +646,8 @@ class _$ErrorImpl implements _Error {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -633,7 +666,8 @@ class _$ErrorImpl implements _Error {
             String dailyLessonId,
             String dailyTrack,
             String dailySkill,
-            int dailyIndex)?
+            int dailyIndex,
+            String experienceLevel)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),

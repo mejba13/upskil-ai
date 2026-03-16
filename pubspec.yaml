@@ -34,6 +34,9 @@ dependencies:
   lottie: ^3.1.2
   google_fonts: ^6.2.1
 
+  # In-memory Firestore for stub/demo mode (move to dev_dependencies when Firebase is configured)
+  fake_cloud_firestore: ^3.0.3
+
   # Storage / biometric
   shared_preferences: ^2.3.0
   local_auth: ^2.3.0
@@ -57,7 +60,6 @@ dev_dependencies:
   # Testing
   mocktail: ^1.0.4
   firebase_auth_mocks: ^0.14.0
-  fake_cloud_firestore: ^3.0.3
   http_mock_adapter: ^0.6.1
 
 flutter:

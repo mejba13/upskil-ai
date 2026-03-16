@@ -17,18 +17,20 @@ class StepSkills extends ConsumerWidget {
     final selected = state.selectedSkills;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Which skills interest you?',
-            style: Theme.of(context).textTheme.headlineLarge,
+            'Which skills\ninterest you?',
+            style: Theme.of(context).textTheme.displaySmall,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Select all that apply — we\'ll build your curriculum around them.',
-            style: Theme.of(context).textTheme.bodyMedium,
+            "Select all that apply — we'll build your curriculum around them.",
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
           ),
           const SizedBox(height: AppSpacing.xl),
           Wrap(
@@ -63,21 +65,38 @@ class _SkillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(skill),
-      selected: isSelected,
-      onSelected: (_) => onTap(),
-      selectedColor: AppColors.primaryBlue.withValues(alpha: 0.12),
-      checkmarkColor: AppColors.primaryBlue,
-      labelStyle: TextStyle(
-        color: isSelected ? AppColors.primaryBlue : AppColors.textPrimary,
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isSelected ? AppColors.primaryGradient : null,
+          color: isSelected ? null : AppColors.surface,
+          border: isSelected
+              ? null
+              : Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isSelected) ...[
+              const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              skill,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: isSelected ? Colors.white : AppColors.textPrimary,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+            ),
+          ],
+        ),
       ),
-      side: BorderSide(
-        color: isSelected ? AppColors.primaryBlue : const Color(0xFFDDE0E6),
-      ),
-      backgroundColor: Colors.white,
-      shape: const StadiumBorder(),
     );
   }
 }

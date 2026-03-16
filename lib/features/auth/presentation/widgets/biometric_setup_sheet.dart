@@ -10,8 +10,9 @@ Future<void> showBiometricSetupSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
     ),
     builder: (_) => const _BiometricSetupSheet(),
   );
@@ -63,25 +64,41 @@ class _BiometricSetupSheetState extends State<_BiometricSetupSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
         AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.screenPadding,
         AppSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Handle
           Container(
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.textSecondary.withValues(alpha: 0.3),
+              color: AppColors.border,
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // Icon
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              gradient: AppColors.primaryGradient,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            child: const Icon(
+              Icons.fingerprint_rounded,
+              size: 36,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
-          const Icon(Icons.fingerprint, size: 56, color: AppColors.primaryBlue),
-          const SizedBox(height: AppSpacing.md),
+
           Text(
             'Enable Biometric Sign-In',
             style: Theme.of(context).textTheme.headlineMedium,
@@ -90,27 +107,39 @@ class _BiometricSetupSheetState extends State<_BiometricSetupSheet> {
           Text(
             'Use Face ID or fingerprint to sign in faster next time.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          ElevatedButton(
-            onPressed: _checking ? null : _enable,
-            child: _checking
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Text('Enable Biometrics'),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _checking ? null : _enable,
+              child: _checking
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Enable Biometrics'),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Skip for now'),
+            child: Text(
+              'Skip for now',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+            ),
           ),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ),
     );

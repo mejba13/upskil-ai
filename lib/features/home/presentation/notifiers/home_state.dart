@@ -14,6 +14,7 @@ sealed class HomeState with _$HomeState {
     required String dailyTrack,
     required String dailySkill,
     required int dailyIndex,
+    required String experienceLevel,
   }) = _Loaded;
   const factory HomeState.error({required String message}) = _Error;
 }
